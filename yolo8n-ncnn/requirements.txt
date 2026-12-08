@@ -1,0 +1,5 @@
+# Host-side (training / export) — run on your workstation, NOT on the Arduino.
+ultralytics>=8.3
+# ncnn export helper (uses ncnn's ONNX converter or onnxslim; adjust to your ncnn build)
+onnx>=1.15
+numpy
