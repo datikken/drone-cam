@@ -1,5 +1,5 @@
 # Host-side (training / export) — run on your workstation, NOT on the Arduino.
+# Requires Python 3.11+ (3.14 verified).
 ultralytics>=8.3
-# ncnn export helper (uses ncnn's ONNX converter or onnxslim; adjust to your ncnn build)
 onnx>=1.15
 numpy

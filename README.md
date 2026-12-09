@@ -3,6 +3,43 @@
 Boilerplate for training YOLOv8n (nano) and deploying it as a small ncnn
 model on an Arduino Uno Q.
 
+
+## One-command pipeline (scripts/pipeline.sh)
+
+`yolo8n-ncnn/scripts/pipeline.sh` runs the whole flow step by step:
+
+1. **collect**  photos from a category folder (`collect_dataset.py`)
+2. **videos**   extract frames from raw videos (`split_video.py`)
+3. **annotate** prompt + sanity check (labels must be manual — tool-dependent)
+4. **train**    YOLOv8n fine-tune (`training/train_yolo.py`)
+5. **export**   trained model → ONNX (`export/export_onnx.py`)
+6. **convert**  ONNX → ncnn `.param/.bin` (`ncnn/convert_ncnn.py`)
+7. **deploy**   copy model to the Uno Q over SSH (`--host user@uno-q --deploy`)
+
+```bash
+cd yolo8n-ncnn
+./scripts/pipeline.sh --category drones --src data/drones --video-src data/drones     --epochs 100 --batch 16 --imgsz 640 --host uno-q --deploy
+```
+
+Skip a single step: `--step collect` (or `videos|annotate|train|export|convert|deploy`).
+
+Every step logs what it is doing and aborts if its input is missing.
+Annotation is the one manual gate — the script will stop and ask you to confirm.
+
+## Python version required
+
+- **Python 3.11+** (3.14 verified; tested with `3.14.10`)
+- Use an `venv` or a dedicated `conda` env for training/export on the host.
+
+```bash
+cd yolo8n-ncnn
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+Only the host side needs Python 3 — the Uno Q runs native binaries (C++/ncnn), not Python.
+
 ## Key points
 
 - **Training is done on a host machine** (GPU or CPU), NOT on the Arduino Uno Q.
@@ -119,6 +156,88 @@ Tips:
 - Keep train/val split by class and ensure no near-duplicate photos in both.
 - Validate the label file format by loading one sample with ultralytics before
   training (`YOLO("yolov8n.pt").predict(...)` on your val set).
+
+## How to create a custom dataset to detect new object categories on video
+
+### Where to store new categories
+
+- Put new category photos/videos in `yolo8n-ncnn/data/{category}/`
+  e.g. `yolo8n-ncnn/data/drones/`, `yolo8n-ncnn/data/my-object/`.
+- Do NOT dump raw photos/videos into the root `data/images/train` folder —
+  category folders keep each object clean and easier to split/annotate.
+- Keep the raw videos (`data/{category}/*.mp4`) as reference; the extracted
+  frames live in the train/val split.
+
+### Image datasets (photos)
+
+```bash
+cd yolo8n-ncnn/data
+python collect_dataset.py --src=drones --out=images --val-ratio=0.2
+```
+
+- Result: `images/train/drones/*.jpg` + `images/val/drones/*.jpg`
+- Labels: `labels/train/drones/*.txt` + `labels/val/drones/*.txt`
+
+### Video datasets (motion / sequence)
+
+1. Store videos in `data/{category}/*.mp4` (one file per take/clip).
+2. Extract frames:
+
+```bash
+cd yolo8n-ncnn/data
+python split_video.py --videos=drones --category=drones --out=images --stride=30 --max=0 --val-ratio=0.15
+```
+
+- Result: `images/train/drones/*.jpg` + `images/val/drones/*.jpg`
+- `--stride` keeps every Nth frame (30 at 30 fps = 1 frame/sec). Increase it
+  for long videos; `--max` caps the total count (0 = unlimited).
+- Val split: 15% of frames, seeded 42 — same split across the whole dataset.
+
+### Dataset layout on disk
+
+```
+data/
+├── {category}/
+│   ├── clip1.mp4             # raw videos (source)
+│   └── clip2.mp4             # keep raw videos for reference
+├── images/train/{category}/*.jpg
+├── images/val/{category}/*.jpg
+├── labels/train/{category}/*.txt
+├── labels/val/{category}/*.txt
+└── dataset.yaml
+```
+
+### dataset.yaml with new category
+
+```yaml
+train: images/train
+val: images/val
+nc: 3              # your classes only (not 80)
+names: ["class1", "class2", "drones"]
+```
+
+### Label format (YOLO)
+
+Per `.txt`: `<class_id> <x_center> <y_center> <w> <h>` — 0–1 normalized.
+Example (2 objects in one frame):
+
+```
+2 0.50 0.40 0.30 0.20
+0 0.70 0.60 0.15 0.12
+```
+
+### Annotation tool
+
+- **LabelMe** / **CVAT** / **Roboflow**: draw boxes, save as YOLO `.txt`.
+- For video, annotate each extracted frame (train/val split already done).
+- Make sure no near-duplicate frames end up in both train and val.
+
+### Photos + video together
+
+- Photos: `collect_dataset.py` (see "How to collect a dataset from custom photos" above).
+- Video: `split_video.py` (this section).
+- Both end in the same `train/val` + `labels/{train,val}/*.txt` layout.
+
 
 ## Size budget (32 GB eMMC)
 

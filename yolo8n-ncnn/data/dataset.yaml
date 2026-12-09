@@ -1,6 +1,6 @@
-# Example dataset YAML — edit paths to your real dataset.
+# Seraphim Drone Detection dataset (curated from 23 open-source datasets)
 # Layout: images/{train,val}/*.jpg  labels/{train,val}/*.txt
 train: images/train
 val: images/val
-nc: 80            # number of classes (COCO-style) — change to your classes
-names: ["person", "car" /* ... */]
+nc: 1
+names: ["drone"]

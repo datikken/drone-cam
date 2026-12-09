@@ -1,0 +1,7 @@
+# Seraphim Drone Detection dataset (YOLO format, 1 class: drone)
+# Repo snapshot already extracted (no zips). train=75,134 imgs, test=8,349 imgs.
+path: /home/kintoki/.cache/huggingface/hub/datasets--lgrzybowski--seraphim-drone-detection-dataset/snapshots/5b1c8348bf67e6836e3dbc42b053a5a4bfdec925
+train: train/images
+val: test/images
+nc: 1
+names: ["drone"]
