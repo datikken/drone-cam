@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 from ultralytics import YOLO
 
-DEFAULT_WEIGHTS = "runs/detect/runs/detect/yolov8n-train/weights/best.pt"
+DEFAULT_WEIGHTS = "runs/detect/runs/detect/yolov8n-train-2/weights/best.pt"
 
 
 def main():

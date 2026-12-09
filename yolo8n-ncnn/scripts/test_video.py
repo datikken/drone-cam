@@ -32,8 +32,8 @@ def main():
     if not cap.isOpened():
         raise SystemExit(f"Cannot open video: {src}")
 
-    w = int(cap.get(cv2.CAP_PROP_WIDTH))
-    h = int(cap.get(cv2.CAP_PROP_HEIGHT))
+    w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
 
     out = args.out or str(src.with_suffix("")) + "_pred.mp4"
