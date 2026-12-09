@@ -75,28 +75,67 @@ python export_onnx.py --weights=training/runs/detect/yolov8n-train/weights/best.
 
 ## How to convert (ONNX → ncnn)
 
-Requires the ncnn repo (cloned or built). Then:
+Requires the pnnx tool (`venv/bin/pip install pnnx`) — the repo ships no `scripts/conv_onnx.py`. Then:
 
 ```bash
 cd ncnn
-python convert_ncnn.py --onnx=export/yolov8n.onnx --param=yolov8n.param --bin=yolov8n.bin
+../venv/bin/python convert_ncnn.py --onnx=../export/yolov8n.onnx --param=yolov8n.param --bin=yolov8n.bin --pnnx=../venv/bin/pnnx
+
+ncnn/convert_ncnn.py --onnx=.../best.onnx --param=yolov8n.param --bin=yolov8n.bin
 ```
 
 See `ncnn/convert_ncnn.py` for the expected script invocation.
 
-## How to deploy / run (Arduino Uno Q)
+## How to deploy / run
 
-1. Cross-compile ncnn for the Uno Q's ARM target, or install a prebuilt ncnn.
-2. Copy `deploy/detect.cpp` (or a Python/ncnn wrapper), `deploy/detect.sh`,
-   `yolov8n.param` and `yolov8n.bin` onto the board.
-3. Build and run:
+There are two run contexts, with different tooling:
+
+### 1. Local host (this machine)
+
+Use the `venv` (does NOT need ncnn built):
+
+- **Training / export / conversion** happen here:
+
+  ```bash
+  cd ncnn
+  ../venv/bin/python convert_ncnn.py --onnx=<path to best.onnx> --param=yolov8n.param --bin=yolov8n.bin --pnnx=../venv/bin/pnnx
+  ```
+  (conversion needs only `pnnx` + the ONNX file; it does no ncnn build).
+
+- **Inference on the host**: load `yolov8n.param/.bin` with a local ncnn
+  build of `deploy/detect.cpp` (x86/ARM host build), or with the
+  `ncnn` Python package. Run `./detect yolov8n.param yolov8n.bin input.jpg`.
+  The current `detect.cpp` is a load-only skeleton — fill in preprocessing,
+  normalization (0-1) and sigmoid/decode before you expect detections.
+
+### 2. Arduino Uno Q (board)
+
+The board runs a Linux image (Debian-class) with an ARM CPU — no GPU —
+so inference is ncnn CPU-only. Host side produces the model; board side
+runs it.
+
+1. Convert the checkpoint on the host:
+
+   ```bash
+   cd ncnn
+   ../venv/bin/python convert_ncnn.py --onnx=<path to best.onnx> --param=yolov8n.param --bin=yolov8n.bin --pnnx=../venv/bin/pnnx
+   ```
+
+2. Cross-compile ncnn for the Uno Q's ARM target (or install a prebuilt
+   ncnn / ncnn runtime in the board image).
+3. Copy onto the board: `deploy/detect.cpp` (or a Python/ncnn wrapper),
+   `deploy/detect.sh`, `ncnn/yolov8n.param` and `ncnn/yolov8n.bin`.
+4. Build and run on the board:
 
    ```bash
    ./detect yolov8n.param yolov8n.bin input.jpg
    ```
-
-4. Fill in the preprocess/decode logic in `deploy/detect.cpp` (input size,
-   normalization, sigmoid/decode) to match your exact ONNX/ncnn graph.
+   or, via the example script:
+   `./detect yolov8n.param yolov8n.bin test.jpg` (`deploy/detect.sh`).
+5. Fill in `deploy/detect.cpp`'s preprocess/decode logic — input size
+   (640x640), normalization (0-1), and sigmoid/decode against the exact
+   ONNX/ncnn graph — before expecting real detections. The current
+   `detect.cpp` is a load-only skeleton.
 
 See `deploy/README.md` for details.
 
