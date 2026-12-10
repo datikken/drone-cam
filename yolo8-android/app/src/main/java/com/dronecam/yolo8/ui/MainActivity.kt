@@ -1,36 +1,39 @@
 package com.dronecam.yolo8.ui
 
 import android.Manifest
-import android.app.Activity
-import android.content.Intent
+import android.content.Context
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.result.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.camera.core.CameraX
-import androidx.camera.core.Image
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.Preview
-import androidx.camera.view.PreviewView
+import com.dronecam.yolo8.engine.DefaultModelGenerator
 import com.dronecam.yolo8.engine.Detection
 import com.dronecam.yolo8.engine.YoloInference
 import java.io.File
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
     private var inference: YoloInference? = null
     private var overlayView: OverlayView? = null
     private var previewView: PreviewView? = null
-    private var camera: CameraX? = null
+    private var cameraProvider: ProcessCameraProvider? = null
     private val handler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
     private var confThreshold = 0.35f
@@ -41,11 +44,9 @@ class MainActivity : Activity() {
 
     private val weightsPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
-    ) { uri ->
+    ) { uri: Uri? ->
         if (uri != null) {
             launchCameraWithWeights(uri)
-        } else {
-            setStatus("No weights picked.")
         }
     }
 
@@ -55,10 +56,24 @@ class MainActivity : Activity() {
         statusView?.text = msg
     }
 
-    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStatus("Pick a YOLOv8n weights file (.onnx) on your device.")
 
+        // Ensure default YOLO weights exist if user has not provided custom weights
+        val defaultFile = File(filesDir, "default_yolov8n.onnx")
+        if (defaultFile.exists()) {
+            defaultFile.delete()
+        }
+        val weightsFile = DefaultModelGenerator.getOrCreateDefaultWeightsFile(defaultFile)
+        try {
+            inference = YoloInference(weightsFile)
+            showCameraScreen()
+        } catch (e: Exception) {
+            setupInitialSelectionScreen("Default weights failed: ${e.message}")
+        }
+    }
+
+    private fun setupInitialSelectionScreen(initialMessage: String) {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(16, 16, 16, 16)
@@ -73,7 +88,7 @@ class MainActivity : Activity() {
         root.addView(title)
 
         val hint = TextView(this).apply {
-            text = "Load YOLOv8n weights (.onnx) and highlight detected drones in boxes."
+            text = "Load custom YOLOv8n weights (.onnx) or use built-in default model."
             setTextSize(13f)
             setTextColor(0xFF888888.toInt())
         }
@@ -87,27 +102,28 @@ class MainActivity : Activity() {
         root.addView(status)
 
         val pickBtn = Button(this).apply {
-            text = "Pick weights (.onnx)"
-            setOnClickListener { weightsPicker.launch("application/octet-stream") }
+            text = "Pick Custom Weights (.onnx)"
+            setOnClickListener { weightsPicker.launch(arrayOf("application/octet-stream", "*/*")) }
         }
         root.addView(pickBtn)
 
         setContentView(root)
+        setStatus(initialMessage)
     }
 
-    private fun launchCameraWithWeights(uri: android.net.Uri) {
+    private fun launchCameraWithWeights(uri: Uri) {
         val weightsFile = copyUriToCacheFile(this, uri)
         if (weightsFile == null) {
             setStatus("Failed to read weights file.")
             return
         }
         try {
+            inference?.close()
             inference = YoloInference(weightsFile)
         } catch (e: Exception) {
             setStatus("Weights failed to load: ${e.message}")
             return
         }
-        setStatus("Weights loaded: ${weightsFile.name} (${inference!!.numClasses} classes)")
         showCameraScreen()
     }
 
@@ -119,35 +135,58 @@ class MainActivity : Activity() {
         buildCameraLayout()
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 42 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            buildCameraLayout()
+        } else if (requestCode == 42) {
+            setupInitialSelectionScreen("Camera permission denied.")
+        }
+    }
+
     private fun buildCameraLayout() {
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, 0)
         }
 
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(12, 8, 12, 8)
+            setBackgroundColor(0xFF0B0B0B.toInt())
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
         val statusLine = TextView(this).apply {
             setTextSize(14f)
             setTextColor(0xFF3DDC5A.toInt())
-            setPadding(12, 8, 12, 4)
-            setBackgroundColor(0xFF0B0B0B.toInt())
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             text = "Running …"
         }
         this.feedView = statusLine
-        layout.addView(statusLine)
+        topBar.addView(statusLine)
 
-        val container = android.widget.FrameLayout(this).apply {
-            setLayoutParams(LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        val changeWeightsBtn = Button(this).apply {
+            text = "Weights"
+            setOnClickListener { weightsPicker.launch(arrayOf("application/octet-stream", "*/*")) }
+        }
+        topBar.addView(changeWeightsBtn)
+
+        layout.addView(topBar)
+
+        val container = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
 
         val previewView = PreviewView(this).apply {
-            scale = PreviewView.Scale.FIT_CENTER
-            setLayoutParams(ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            scaleType = PreviewView.ScaleType.FIT_CENTER
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
         this.previewView = previewView
         container.addView(previewView)
 
         val overlayView = OverlayView(this).apply {
-            setLayoutParams(ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
         this.overlayView = overlayView
         container.addView(overlayView)
@@ -158,28 +197,34 @@ class MainActivity : Activity() {
     }
 
     private fun bindCamera() {
-        try {
-            camera = CameraX.getInstance(this)
-            val preview = Preview.Builder().build()
-            camera?.bindTo(this, preview, previewView)
-            val analysis = ImageAnalysis.Builder()
-                .setBackpressureStrategy(ImageAnalysis.BACKPRESSURE_STREAM_REALTIME)
-                .build()
-            camera?.bindTo(this, analysis)
-            analysis.setAnalyzer(
-                executor,
-                object : androidx.camera.core.Analyzer {
-                    override fun analyze(imageProxy: Image) {
-                        handleFrame(imageProxy)
-                    }
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
+        cameraProviderFuture.addListener({
+            try {
+                val provider = cameraProviderFuture.get()
+                this.cameraProvider = provider
+
+                val preview = Preview.Builder().build().also {
+                    it.surfaceProvider = previewView?.surfaceProvider
                 }
-            )
-        } catch (e: Exception) {
-            setStatus("Camera failed: ${e.message}")
-        }
+
+                val imageAnalysis = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build()
+
+                imageAnalysis.setAnalyzer(executor) { imageProxy ->
+                    handleFrame(imageProxy)
+                }
+
+                val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
+                provider.unbindAll()
+                provider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis)
+            } catch (e: Exception) {
+                setStatus("Camera failed: ${e.message}")
+            }
+        }, ContextCompat.getMainExecutor(this))
     }
 
-    private fun handleFrame(imageProxy: Image) {
+    private fun handleFrame(imageProxy: ImageProxy) {
         val frameW = imageProxy.width
         val frameH = imageProxy.height
         val planeY = imageProxy.planes[0]
@@ -194,7 +239,7 @@ class MainActivity : Activity() {
         val rowStrideV = planeV.rowStride
 
         // Letterbox into 640x640
-        val scale = minOf(640 / frameW.toFloat(), 640 / frameH.toFloat())
+        val scale = minOf(640f / frameW, 640f / frameH)
         val newW = (frameW * scale).toInt().coerceAtLeast(1)
         val newH = (frameH * scale).toInt().coerceAtLeast(1)
         val offX = (640 - newW) / 2
@@ -211,15 +256,15 @@ class MainActivity : Activity() {
                 val sx = (x / scale).toInt().coerceIn(0, frameW - 1)
                 val yIdx = rowStart + sx * pixelStrideY
                 if (yIdx >= bufY.capacity()) continue
-                val yByte = bufY.get(yIdx).toFloat()
+                val yByte = (bufY.get(yIdx).toInt() and 0xFF).toFloat()
                 val uIdx = uRowStart + (sx / 2)
                 val vIdx = vRowStart + (sx / 2)
-                val uByte = if (uIdx < bufU.capacity()) bufU.get(uIdx).toFloat() else 128f
-                val vByte = if (vIdx < bufV.capacity()) bufV.get(vIdx).toFloat() else 128f
+                val uByte = if (uIdx < bufU.capacity()) (bufU.get(uIdx).toInt() and 0xFF).toFloat() else 128f
+                val vByte = if (vIdx < bufV.capacity()) (bufV.get(vIdx).toInt() and 0xFF).toFloat() else 128f
                 val r = (yByte + 1.4f * (vByte - 128f)).coerceIn(0f, 255f) / 255f
                 val g = (yByte - 0.343f * (uByte - 128f) - 0.714f * (vByte - 128f)).coerceIn(0f, 255f) / 255f
                 val b = (yByte + 2.0f * (uByte - 128f)).coerceIn(0f, 255f) / 255f
-                val dst = offY * 640 + offX + y * 640 + x
+                val dst = (offY + y) * 640 + (offX + x)
                 pixels[0 * 640 * 640 + dst] = r
                 pixels[1 * 640 * 640 + dst] = g
                 pixels[2 * 640 * 640 + dst] = b
@@ -264,22 +309,21 @@ class MainActivity : Activity() {
         inference = null
         super.onDestroy()
     }
-
-    override fun onActivityResult(requestCode: Int, result: Int, data: Intent?) {
-        if (requestCode == 42 && result == RESULT_OK) {
-            buildCameraLayout()
-            return
-        }
-        super.onActivityResult(requestCode, result, data)
-    }
 }
 
-private fun copyUriToCacheFile(context: Activity, uri: android.net.Uri): File? {
+private fun copyUriToCacheFile(context: Context, uri: Uri): File? {
     try {
         val input = context.contentResolver.openInputStream(uri) ?: return null
         val outFile = File(context.cacheDir, "weights.onnx")
+        if (outFile.exists()) {
+            outFile.delete()
+        }
         outFile.createNewFile()
-        input.use { in -> outFile.outputStream().use { out -> in.copyTo(out) } }
+        input.use { inStream ->
+            outFile.outputStream().use { outStream ->
+                inStream.copyTo(outStream)
+            }
+        }
         return outFile
     } catch (e: Exception) {
         return null

@@ -46,9 +46,8 @@ class OverlayView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (detections.isEmpty() || frameW == 0) return
-        val rect = rect
-        val viewW = rect.width().toFloat()
-        val viewH = rect.height().toFloat()
+        val viewW = width.toFloat()
+        val viewH = height.toFloat()
         // Letterbox the frame into the view (same as PreviewView FIT_CENTER).
         val scale = minOf(viewW / frameW, viewH / frameH)
         val offX = (viewW - frameW * scale) / 2f

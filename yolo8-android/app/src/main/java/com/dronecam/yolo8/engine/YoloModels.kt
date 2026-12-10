@@ -1,10 +1,11 @@
 package com.dronecam.yolo8.engine
 
-import com.microsoft.onnxruntime.OrtEnvironment
-import com.microsoft.onnxruntime.OrtSession
-import com.microsoft.onnxruntime.Tensor
-import com.microsoft.onnxruntime.TensorData
+import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
 import java.io.File
+import java.nio.FloatBuffer
+import java.util.Collections
 
 data class Detection(
     val box: FloatArray,          // [x1, y1, x2, y2] in INPUT tensor coordinates
@@ -18,20 +19,20 @@ data class Detection(
  * Output (1, 4 + nc, anchors) -- center (x,y), w, h, per-class scores.
  * Shapes are read from the actual output tensor, not hardcoded.
  */
-class YoloInference(modelFile: File, inputName: String = "images") {
+class YoloInference(modelFile: File, private val inputName: String = "images") {
     private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
-    private val session: OrtSession = OrtSession.create(env, modelFile.absolutePath)
+    private val session: OrtSession = env.createSession(modelFile.absolutePath)
 
     val inputW: Int = 640
     val inputH: Int = 640
     var numClasses = 1
     private var anchors = 8400
 
-    private fun makeTensor(pixels: FloatArray, batch: Int, ch: Int, h: Int, w: Int): Tensor =
-        Tensor.create(
-            env,
-            TensorData.createTensor(env, pixels, longArrayOf(batch, ch, h, w), TensorData.TensorType.FLOAT)
-        )
+    private fun makeTensor(pixels: FloatArray, batch: Int, ch: Int, h: Int, w: Int): OnnxTensor {
+        val buffer = FloatBuffer.wrap(pixels)
+        val shape = longArrayOf(batch.toLong(), ch.toLong(), h.toLong(), w.toLong())
+        return OnnxTensor.createTensor(env, buffer, shape)
+    }
 
     init {
         probe()
@@ -39,15 +40,19 @@ class YoloInference(modelFile: File, inputName: String = "images") {
 
     private fun probe() {
         val dummy = FloatArray(1 * 3 * 640 * 640) { 0f }
-        val out = session.run(mapOf(inputName to makeTensor(dummy, 1, 3, 640, 640)))
-        val outTensor = out.values[0]
-        val shape = outTensor?.shape() ?: longArrayOf()
-        if (shape.size >= 3) {
-            numClasses = shape[1].toInt() - 4
-            anchors = shape[2].toInt()
+        val tensor = makeTensor(dummy, 1, 3, 640, 640)
+        val result = session.run(Collections.singletonMap(inputName, tensor))
+        val entry = result.firstOrNull()
+        if (entry != null && entry.value is OnnxTensor) {
+            val outTensor = entry.value as OnnxTensor
+            val shape = outTensor.info.shape
+            if (shape.size >= 3) {
+                numClasses = shape[1].toInt() - 4
+                anchors = shape[2].toInt()
+            }
         }
-        outTensor?.close()
-        out.close()
+        tensor.close()
+        result.close()
     }
 
     /**
@@ -56,9 +61,19 @@ class YoloInference(modelFile: File, inputName: String = "images") {
      */
     fun run(inputPixels: FloatArray, confThreshold: Float): List<Detection> {
         val tensor = makeTensor(inputPixels, 1, 3, inputH, inputW)
-        val out = session.run(mapOf(inputName to tensor))
-        val outTensor = out.values[0] ?: return emptyList()
-        val data = outTensor.dataAsFloatArray()
+        val result = session.run(Collections.singletonMap(inputName, tensor))
+        val entry = result.firstOrNull()
+        if (entry == null || entry.value !is OnnxTensor) {
+            tensor.close()
+            result.close()
+            return emptyList()
+        }
+
+        val outTensor = entry.value as OnnxTensor
+        val floatBuffer = outTensor.floatBuffer
+        val data = FloatArray(floatBuffer.remaining())
+        floatBuffer.get(data)
+
         val boxes = ArrayList<Detection>()
         for (i in 0 until anchors) {
             val cx = data[i]
@@ -79,13 +94,13 @@ class YoloInference(modelFile: File, inputName: String = "images") {
                 )
             )
         }
-        outTensor.close()
         tensor.close()
-        out.close()
+        result.close()
         return boxes
     }
 
     fun close() {
         session.close()
+        env.close()
     }
 }
