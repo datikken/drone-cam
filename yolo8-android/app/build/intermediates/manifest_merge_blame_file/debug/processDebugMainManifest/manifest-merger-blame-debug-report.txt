@@ -20,133 +20,139 @@
 15-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:4:22-62
 16
 17    <permission
-17-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/d8e1e611f9dec8238005db5a3d52c031/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+17-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/4acc06238fb0d5bd1b097d93b13c3680/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
 18        android:name="com.dronecam.yolo8.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-18-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/d8e1e611f9dec8238005db5a3d52c031/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+18-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/4acc06238fb0d5bd1b097d93b13c3680/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
 19        android:protectionLevel="signature" />
-19-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/d8e1e611f9dec8238005db5a3d52c031/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+19-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/4acc06238fb0d5bd1b097d93b13c3680/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
 20
 21    <uses-permission android:name="com.dronecam.yolo8.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-21-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/d8e1e611f9dec8238005db5a3d52c031/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
-21-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/d8e1e611f9dec8238005db5a3d52c031/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+21-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/4acc06238fb0d5bd1b097d93b13c3680/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+21-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/4acc06238fb0d5bd1b097d93b13c3680/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
 22
 23    <application
 23-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:5:5-18:19
 24        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-24-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/d8e1e611f9dec8238005db5a3d52c031/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+24-->[androidx.core:core:1.13.1] /home/kintoki/.gradle/caches/9.0.0/transforms/4acc06238fb0d5bd1b097d93b13c3680/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
 25        android:debuggable="true"
 26        android:extractNativeLibs="false"
 27        android:icon="@android:drawable/sym_def_app_icon"
 27-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:7:9-58
 28        android:label="DroneCam YOLO8n"
 28-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:6:9-40
-29        android:testOnly="true"
-30        android:theme="@style/Theme.DroneCam" >
-30-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:8:9-46
-31        <activity
-31-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:9:9-17:20
-32            android:name="com.dronecam.yolo8.ui.MainActivity"
-32-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:10:13-62
-33            android:exported="true"
-33-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:11:13-36
-34            android:theme="@style/Theme.DroneCam" >
-34-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:12:13-50
-35            <intent-filter>
-35-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:13:13-16:29
-36                <action android:name="android.intent.action.MAIN" />
-36-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:14:17-69
-36-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:14:25-66
-37
-38                <category android:name="android.intent.category.LAUNCHER" />
-38-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:15:17-77
-38-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:15:27-74
-39            </intent-filter>
-40        </activity>
-41        <!--
-42        Service for holding metadata. Cannot be instantiated.
-43        Metadata will be merged from other manifests.
-44        -->
-45        <service
-45-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/df23fc0457734b5201cfb3d821aea467/transformed/camera-core-1.4.0/AndroidManifest.xml:29:9-33:78
-46            android:name="androidx.camera.core.impl.MetadataHolderService"
-46-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/df23fc0457734b5201cfb3d821aea467/transformed/camera-core-1.4.0/AndroidManifest.xml:30:13-75
-47            android:enabled="false"
-47-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/df23fc0457734b5201cfb3d821aea467/transformed/camera-core-1.4.0/AndroidManifest.xml:31:13-36
-48            android:exported="false" >
-48-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/df23fc0457734b5201cfb3d821aea467/transformed/camera-core-1.4.0/AndroidManifest.xml:32:13-37
-49            <meta-data
-49-->[androidx.camera:camera-camera2:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/270b9185d18657eba50abc5a6733bfa6/transformed/camera-camera2-1.4.0/AndroidManifest.xml:30:13-32:89
-50                android:name="androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER"
-50-->[androidx.camera:camera-camera2:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/270b9185d18657eba50abc5a6733bfa6/transformed/camera-camera2-1.4.0/AndroidManifest.xml:31:17-103
-51                android:value="androidx.camera.camera2.Camera2Config$DefaultProvider" />
-51-->[androidx.camera:camera-camera2:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/270b9185d18657eba50abc5a6733bfa6/transformed/camera-camera2-1.4.0/AndroidManifest.xml:32:17-86
-52        </service>
-53
-54        <provider
-54-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/fdbfa147c22e42fb62f89a354023cb79/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
-55            android:name="androidx.startup.InitializationProvider"
-55-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/fdbfa147c22e42fb62f89a354023cb79/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
-56            android:authorities="com.dronecam.yolo8.androidx-startup"
-56-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/fdbfa147c22e42fb62f89a354023cb79/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
-57            android:exported="false" >
-57-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/fdbfa147c22e42fb62f89a354023cb79/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
-58            <meta-data
-58-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/fdbfa147c22e42fb62f89a354023cb79/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
-59                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-59-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/fdbfa147c22e42fb62f89a354023cb79/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
-60                android:value="androidx.startup" />
-60-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/fdbfa147c22e42fb62f89a354023cb79/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+29        android:theme="@style/Theme.DroneCam" >
+29-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:8:9-46
+30        <activity
+30-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:9:9-17:20
+31            android:name="com.dronecam.yolo8.ui.MainActivity"
+31-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:10:13-62
+32            android:exported="true"
+32-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:11:13-36
+33            android:theme="@style/Theme.DroneCam" >
+33-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:12:13-50
+34            <intent-filter>
+34-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:13:13-16:29
+35                <action android:name="android.intent.action.MAIN" />
+35-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:14:17-69
+35-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:14:25-66
+36
+37                <category android:name="android.intent.category.LAUNCHER" />
+37-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:15:17-77
+37-->/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/AndroidManifest.xml:15:27-74
+38            </intent-filter>
+39        </activity>
+40        <!--
+41        Service for holding metadata. Cannot be instantiated.
+42        Metadata will be merged from other manifests.
+43        -->
+44        <service
+44-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/ac86e7123e7c1278fb85e862eb13853b/transformed/camera-core-1.4.0/AndroidManifest.xml:29:9-33:78
+45            android:name="androidx.camera.core.impl.MetadataHolderService"
+45-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/ac86e7123e7c1278fb85e862eb13853b/transformed/camera-core-1.4.0/AndroidManifest.xml:30:13-75
+46            android:enabled="false"
+46-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/ac86e7123e7c1278fb85e862eb13853b/transformed/camera-core-1.4.0/AndroidManifest.xml:31:13-36
+47            android:exported="false" >
+47-->[androidx.camera:camera-core:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/ac86e7123e7c1278fb85e862eb13853b/transformed/camera-core-1.4.0/AndroidManifest.xml:32:13-37
+48            <meta-data
+48-->[androidx.camera:camera-camera2:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/f84cb64a7925660cf8f7657f49dd7261/transformed/camera-camera2-1.4.0/AndroidManifest.xml:30:13-32:89
+49                android:name="androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER"
+49-->[androidx.camera:camera-camera2:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/f84cb64a7925660cf8f7657f49dd7261/transformed/camera-camera2-1.4.0/AndroidManifest.xml:31:17-103
+50                android:value="androidx.camera.camera2.Camera2Config$DefaultProvider" />
+50-->[androidx.camera:camera-camera2:1.4.0] /home/kintoki/.gradle/caches/9.0.0/transforms/f84cb64a7925660cf8f7657f49dd7261/transformed/camera-camera2-1.4.0/AndroidManifest.xml:32:17-86
+51        </service>
+52
+53        <activity
+53-->[androidx.compose.ui:ui-tooling-android:1.7.5] /home/kintoki/.gradle/caches/9.0.0/transforms/c9df334bc96ca98ccc7599dca2d4f7eb/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+54            android:name="androidx.compose.ui.tooling.PreviewActivity"
+54-->[androidx.compose.ui:ui-tooling-android:1.7.5] /home/kintoki/.gradle/caches/9.0.0/transforms/c9df334bc96ca98ccc7599dca2d4f7eb/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+55            android:exported="true" />
+55-->[androidx.compose.ui:ui-tooling-android:1.7.5] /home/kintoki/.gradle/caches/9.0.0/transforms/c9df334bc96ca98ccc7599dca2d4f7eb/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+56
+57        <provider
+57-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/c03db7af9728dd37ebaa826fee364764/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+58            android:name="androidx.startup.InitializationProvider"
+58-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/c03db7af9728dd37ebaa826fee364764/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+59            android:authorities="com.dronecam.yolo8.androidx-startup"
+59-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/c03db7af9728dd37ebaa826fee364764/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+60            android:exported="false" >
+60-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/c03db7af9728dd37ebaa826fee364764/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
 61            <meta-data
-61-->[androidx.lifecycle:lifecycle-process:2.8.5] /home/kintoki/.gradle/caches/9.0.0/transforms/6ed061ee7f2de500cead2eaeafdfd06c/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:29:13-31:52
-62                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-62-->[androidx.lifecycle:lifecycle-process:2.8.5] /home/kintoki/.gradle/caches/9.0.0/transforms/6ed061ee7f2de500cead2eaeafdfd06c/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:30:17-78
+61-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/c03db7af9728dd37ebaa826fee364764/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+62                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+62-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/c03db7af9728dd37ebaa826fee364764/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
 63                android:value="androidx.startup" />
-63-->[androidx.lifecycle:lifecycle-process:2.8.5] /home/kintoki/.gradle/caches/9.0.0/transforms/6ed061ee7f2de500cead2eaeafdfd06c/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:31:17-49
+63-->[androidx.emoji2:emoji2:1.3.0] /home/kintoki/.gradle/caches/9.0.0/transforms/c03db7af9728dd37ebaa826fee364764/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
 64            <meta-data
-64-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
-65                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-65-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+64-->[androidx.lifecycle:lifecycle-process:2.8.5] /home/kintoki/.gradle/caches/9.0.0/transforms/1df562a63233a2cfd767aa1a32e1d9aa/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:29:13-31:52
+65                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+65-->[androidx.lifecycle:lifecycle-process:2.8.5] /home/kintoki/.gradle/caches/9.0.0/transforms/1df562a63233a2cfd767aa1a32e1d9aa/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:30:17-78
 66                android:value="androidx.startup" />
-66-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
-67        </provider>
-68
-69        <receiver
-69-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
-70            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-70-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
-71            android:directBootAware="false"
-71-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
-72            android:enabled="true"
-72-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
-73            android:exported="true"
-73-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
-74            android:permission="android.permission.DUMP" >
-74-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
-75            <intent-filter>
-75-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
-76                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-76-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
-76-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
-77            </intent-filter>
+66-->[androidx.lifecycle:lifecycle-process:2.8.5] /home/kintoki/.gradle/caches/9.0.0/transforms/1df562a63233a2cfd767aa1a32e1d9aa/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:31:17-49
+67            <meta-data
+67-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+68                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+68-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+69                android:value="androidx.startup" />
+69-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+70        </provider>
+71
+72        <receiver
+72-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+73            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+73-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+74            android:directBootAware="false"
+74-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+75            android:enabled="true"
+75-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+76            android:exported="true"
+76-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+77            android:permission="android.permission.DUMP" >
+77-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
 78            <intent-filter>
-78-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
-79                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-79-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
-79-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+78-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+79                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+79-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+79-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
 80            </intent-filter>
 81            <intent-filter>
-81-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
-82                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-82-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
-82-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+81-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+82                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+82-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+82-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
 83            </intent-filter>
 84            <intent-filter>
-84-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
-85                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
-85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/27b0ac1f051825062eaf6ab6b125d2b0/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+84-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+85                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
 86            </intent-filter>
-87        </receiver>
-88    </application>
-89
-90</manifest>
+87            <intent-filter>
+87-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+88                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/kintoki/.gradle/caches/9.0.0/transforms/139fe6f941e1e2b48b187c75e777e018/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+89            </intent-filter>
+90        </receiver>
+91    </application>
+92
+93</manifest>

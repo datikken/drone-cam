@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.dronecam.yolo8.app-mergeDebugResources-30:/values-land/values-land.xml",
+            "outputFile": "com.dronecam.yolo8.app-mergeDebugResources-56:/values-land/values-land.xml",
             "map": [
                 {
-                    "source": "/home/kintoki/.gradle/caches/9.0.0/transforms/3ff4bc723d3519c06be85fd330efa949/transformed/appcompat-1.7.0/res/values-land/values-land.xml",
+                    "source": "/home/kintoki/.gradle/caches/9.0.0/transforms/629912d4f4d866eabaccda9ac084dfbc/transformed/appcompat-1.7.0/res/values-land/values-land.xml",
                     "from": {
                         "startLines": "2,3,4",
                         "startColumns": "4,4,4",

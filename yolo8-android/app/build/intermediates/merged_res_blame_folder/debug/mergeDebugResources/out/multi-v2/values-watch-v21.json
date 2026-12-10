@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.dronecam.yolo8.app-mergeDebugResources-30:/values-watch-v21/values-watch-v21.xml",
+            "outputFile": "com.dronecam.yolo8.app-mergeDebugResources-56:/values-watch-v21/values-watch-v21.xml",
             "map": [
                 {
-                    "source": "/home/kintoki/.gradle/caches/9.0.0/transforms/3ff4bc723d3519c06be85fd330efa949/transformed/appcompat-1.7.0/res/values-watch-v21/values-watch-v21.xml",
+                    "source": "/home/kintoki/.gradle/caches/9.0.0/transforms/629912d4f4d866eabaccda9ac084dfbc/transformed/appcompat-1.7.0/res/values-watch-v21/values-watch-v21.xml",
                     "from": {
                         "startLines": "2,6,10",
                         "startColumns": "4,4,4",

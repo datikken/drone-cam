@@ -4,103 +4,280 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.util.Collections
 
-data class Detection(
-    val box: FloatArray,          // [x1, y1, x2, y2] in INPUT tensor coordinates
-    val confidence: Float,
-    val classId: Int
+/**
+ * A detection in INPUT-tensor coordinates (0..inputW x 0..inputH).
+ * Uses primitive fields instead of a FloatArray to avoid per-detection allocation.
+ */
+class Detection(
+    @JvmField var x1: Float,
+    @JvmField var y1: Float,
+    @JvmField var x2: Float,
+    @JvmField var y2: Float,
+    @JvmField var confidence: Float,
+    @JvmField var classId: Int,
+)
+
+/**
+ * Preprocessing scratch space, allocated once and reused for every frame.
+ *
+ * CameraX gives us RGBA_8888 packed bytes (see ImageAnalysis.setOutputImageFormat),
+ * so the YUV->RGB conversion is done natively. All we do here is:
+ *   RGBA bytes -> letterboxed, normalised, planar RGB float tensor.
+ */
+class FramePreprocessor(
+    val inputW: Int = 640,
+    val inputH: Int = 640,
+) {
+    private val planeSize = inputW * inputH
+    val pixels = FloatArray(3 * planeSize)
+
+    /** Direct, native-order float buffer view over [pixels] (no copy). */
+    private val pixelsBuffer: FloatBuffer = ByteBuffer
+        .allocateDirect(pixels.size * 4)
+        .order(ByteOrder.nativeOrder())
+        .asFloatBuffer()
+
+    private val shape = longArrayOf(1, 3, inputH.toLong(), inputW.toLong())
+
+    /**
+     * Writes RGBA bytes into the planar RGB float tensor.
+     *
+     * @return geometry used to map model coords back to frame coords.
+     */
+    fun fillFromRgba(rgba: ByteArray, frameW: Int, frameH: Int): Letterbox {
+        val scale = minOf(inputW.toFloat() / frameW, inputH.toFloat() / frameH)
+        val newW = (frameW * scale).toInt().coerceAtLeast(1)
+        val newH = (frameH * scale).toInt().coerceAtLeast(1)
+        val offX = (inputW - newW) / 2
+        val offY = (inputH - newH) / 2
+
+        // Zero only the letterbox borders that the previous frame may have used.
+        // (The resized content region is fully overwritten below.)
+        val rBase = 0
+        val gBase = planeSize
+        val bBase = 2 * planeSize
+        if (offY > 0) {
+            var i = 0
+            val topEnd = offY * inputW
+            while (i < topEnd) {
+                pixels[rBase + i] = 0f
+                pixels[gBase + i] = 0f
+                pixels[bBase + i] = 0f
+                i++
+            }
+        }
+        val contentEnd = (offY + newH) * inputW
+        if (contentEnd < planeSize) {
+            var i = contentEnd
+            while (i < planeSize) {
+                pixels[rBase + i] = 0f
+                pixels[gBase + i] = 0f
+                pixels[bBase + i] = 0f
+                i++
+            }
+        }
+        if (offX > 0) {
+            var y = 0
+            while (y < newH) {
+                val rowBase = (offY + y) * inputW
+                var i = rowBase
+                val rowEnd = rowBase + offX
+                while (i < rowEnd) {
+                    pixels[rBase + i] = 0f
+                    pixels[gBase + i] = 0f
+                    pixels[bBase + i] = 0f
+                    i++
+                }
+                val rightStart = rowBase + offX + newW
+                i = rightStart
+                val rightEnd = rowBase + inputW
+                while (i < rightEnd) {
+                    pixels[rBase + i] = 0f
+                    pixels[gBase + i] = 0f
+                    pixels[bBase + i] = 0f
+                    i++
+                }
+                y++
+            }
+        }
+
+        // Inverse mapping table: model column -> source column (avoids divides per pixel).
+        val srcX = IntArray(newW)
+        for (x in 0 until newW) {
+            srcX[x] = (x / scale).toInt().coerceIn(0, frameW - 1)
+        }
+        val invScale = 1f / 255f
+
+        var dy = 0
+        while (dy < newH) {
+            val sy = (dy / scale).toInt().coerceIn(0, frameH - 1)
+            val srcRowBase = sy * frameW * 4          // RGBA: 4 bytes per pixel
+            val dstRowBase = (offY + dy) * inputW + offX
+            var dx = 0
+            while (dx < newW) {
+                val si = srcRowBase + srcX[dx] * 4
+                val di = dstRowBase + dx
+                pixels[rBase + di] = (rgba[si].toInt() and 0xFF) * invScale
+                pixels[gBase + di] = (rgba[si + 1].toInt() and 0xFF) * invScale
+                pixels[bBase + di] = (rgba[si + 2].toInt() and 0xFF) * invScale
+                dx++
+            }
+            dy++
+        }
+
+        return Letterbox(scale, offX, offY)
+    }
+
+    /** Copies [pixels] into the direct buffer and returns it, ready for a tensor. */
+    fun asFloatBuffer(): FloatBuffer {
+        pixelsBuffer.clear()
+        pixelsBuffer.put(pixels)
+        pixelsBuffer.rewind()
+        return pixelsBuffer
+    }
+
+    fun shape(): LongArray = shape
+}
+
+/** Geometry mapping a frame into the letterboxed model input. */
+class Letterbox(
+    @JvmField val scale: Float,
+    @JvmField val offX: Int,
+    @JvmField val offY: Int,
 )
 
 /**
  * Runs an exported YOLOv8n ONNX model via ONNX Runtime (Android).
  * Input  (1, 3, H, W) float, 0-1 normalized, RGB.
- * Output (1, 4 + nc, anchors) -- center (x,y), w, h, per-class scores.
- * Shapes are read from the actual output tensor, not hardcoded.
+ * Output (1, 4 + nc, anchors) -- centre (x,y), w, h, per-class scores.
+ *
+ * The session, tensor and output buffers are all reused across frames so a
+ * steady-state frame performs zero large allocations.
  */
 class YoloInference(modelFile: File, private val inputName: String = "images") {
     private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
-    private val session: OrtSession = env.createSession(modelFile.absolutePath)
+    private val session: OrtSession
+    private val preprocessor: FramePreprocessor
 
     val inputW: Int = 640
     val inputH: Int = 640
     var numClasses = 1
+        private set
     private var anchors = 8400
 
-    private fun makeTensor(pixels: FloatArray, batch: Int, ch: Int, h: Int, w: Int): OnnxTensor {
-        val buffer = FloatBuffer.wrap(pixels)
-        val shape = longArrayOf(batch.toLong(), ch.toLong(), h.toLong(), w.toLong())
-        return OnnxTensor.createTensor(env, buffer, shape)
-    }
+    /** Reused output scratch, grown once on the first frame if needed. */
+    private var outData = FloatArray(0)
 
     init {
+        val options = OrtSession.SessionOptions().apply {
+            // Single-threaded: we already run inference on a dedicated executor and
+            // the UI thread needs the remaining cores for preview + Compose.
+            setIntraOpNumThreads(2)
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            runCatching { setMemoryPatternOptimization(true) }
+        }
+        session = env.createSession(modelFile.absolutePath, options)
+        preprocessor = FramePreprocessor(inputW, inputH)
         probe()
     }
 
     private fun probe() {
-        val dummy = FloatArray(1 * 3 * 640 * 640) { 0f }
-        val tensor = makeTensor(dummy, 1, 3, 640, 640)
+        val tensor = OnnxTensor.createTensor(
+            env,
+            preprocessor.asFloatBuffer(),
+            preprocessor.shape(),
+        )
         val result = session.run(Collections.singletonMap(inputName, tensor))
         val entry = result.firstOrNull()
         if (entry != null && entry.value is OnnxTensor) {
-            val outTensor = entry.value as OnnxTensor
-            val shape = outTensor.info.shape
+            val shape = (entry.value as OnnxTensor).info.shape
             if (shape.size >= 3) {
                 numClasses = shape[1].toInt() - 4
                 anchors = shape[2].toInt()
+                outData = FloatArray((shape[0] * shape[1] * shape[2]).toInt())
             }
         }
         tensor.close()
         result.close()
     }
 
+    /** The shared preprocessor, so the caller writes straight into inference scratch. */
+    fun preprocessor(): FramePreprocessor = preprocessor
+
     /**
-     * Run inference on a letterboxed RGB input already scaled to inputW x inputH.
-     * Boxes are returned in INPUT tensor coordinates (0..inputW/inputH).
+     * Runs inference on the already-filled [preprocessor] scratch and returns
+     * detections in INPUT-tensor coordinates, reusing [reuseList].
      */
-    fun run(inputPixels: FloatArray, confThreshold: Float): List<Detection> {
-        val tensor = makeTensor(inputPixels, 1, 3, inputH, inputW)
-        val result = session.run(Collections.singletonMap(inputName, tensor))
-        val entry = result.firstOrNull()
-        if (entry == null || entry.value !is OnnxTensor) {
-            tensor.close()
-            result.close()
-            return emptyList()
-        }
+    fun run(
+        confThreshold: Float,
+        reuseList: MutableList<Detection>,
+    ) {
+        reuseList.clear()
 
-        val outTensor = entry.value as OnnxTensor
-        val floatBuffer = outTensor.floatBuffer
-        val data = FloatArray(floatBuffer.remaining())
-        floatBuffer.get(data)
+        val tensor = OnnxTensor.createTensor(
+            env,
+            preprocessor.asFloatBuffer(),
+            preprocessor.shape(),
+        )
+        try {
+            val result = session.run(Collections.singletonMap(inputName, tensor))
+            try {
+                val entry = result.firstOrNull()
+                if (entry == null || entry.value !is OnnxTensor) return
+                val outTensor = entry.value as OnnxTensor
+                val buffer = outTensor.floatBuffer
+                val needed = buffer.remaining()
+                if (outData.size < needed) outData = FloatArray(needed)
+                buffer.get(outData, 0, needed)
 
-        val boxes = ArrayList<Detection>()
-        for (i in 0 until anchors) {
-            val cx = data[i]
-            val cy = data[anchors + i]
-            val w = data[2 * anchors + i]
-            val h = data[3 * anchors + i]
-            var bestClass = 0
-            var bestScore = 0f
-            for (c in 0 until numClasses) {
-                val s = data[(4 + c) * anchors + i]
-                if (s > bestScore) { bestScore = s; bestClass = c }
+                val data = outData
+                val n = anchors
+                for (i in 0 until n) {
+                    val cx = data[i]
+                    val cy = data[n + i]
+                    val w = data[2 * n + i]
+                    val h = data[3 * n + i]
+
+                    var bestClass = 0
+                    var bestScore = 0f
+                    var c = 0
+                    while (c < numClasses) {
+                        val s = data[(4 + c) * n + i]
+                        if (s > bestScore) {
+                            bestScore = s
+                            bestClass = c
+                        }
+                        c++
+                    }
+                    if (bestScore < confThreshold) continue
+
+                    val halfW = w * 0.5f
+                    val halfH = h * 0.5f
+                    reuseList.add(
+                        Detection(
+                            cx - halfW,
+                            cy - halfH,
+                            cx + halfW,
+                            cy + halfH,
+                            bestScore,
+                            bestClass,
+                        )
+                    )
+                }
+            } finally {
+                result.close()
             }
-            if (bestScore < confThreshold) continue
-            boxes.add(
-                Detection(
-                    floatArrayOf(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2),
-                    bestScore, bestClass
-                )
-            )
+        } finally {
+            tensor.close()
         }
-        tensor.close()
-        result.close()
-        return boxes
     }
 
     fun close() {
         session.close()
-        env.close()
     }
 }

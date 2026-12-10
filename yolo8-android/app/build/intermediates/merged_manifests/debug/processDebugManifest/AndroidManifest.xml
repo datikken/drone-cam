@@ -26,7 +26,6 @@
         android:extractNativeLibs="false"
         android:icon="@android:drawable/sym_def_app_icon"
         android:label="DroneCam YOLO8n"
-        android:testOnly="true"
         android:theme="@style/Theme.DroneCam" >
         <activity
             android:name="com.dronecam.yolo8.ui.MainActivity"
@@ -50,6 +49,10 @@
                 android:name="androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER"
                 android:value="androidx.camera.camera2.Camera2Config$DefaultProvider" />
         </service>
+
+        <activity
+            android:name="androidx.compose.ui.tooling.PreviewActivity"
+            android:exported="true" />
 
         <provider
             android:name="androidx.startup.InitializationProvider"
