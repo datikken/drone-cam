@@ -1,3 +1,5 @@
 yolo8n-ncnn/data/images
 yolo8n-ncnn/data/labels
 yolo8n-ncnn/_ttd
+/yolo8-android/signing.properties
+/yolo8-android/keys/*.jks

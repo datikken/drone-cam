@@ -34,6 +34,13 @@ installed). You need:
 ./gradlew :app:assembleDebug
 ```
 
+Release builds use `keys/release.jks` and the local, untracked
+`signing.properties` file. It must define `storeFile`, `storePassword`,
+`keyAlias`, and `keyPassword`. Keep both files private and back them up
+securely: losing the keystore or its passwords prevents future updates signed
+with this key. Do not generate a new key if you need to update an app already
+published with a different signing key.
+
 ## Using
 
 1. Install the APK and launch. Pick a `.onnx` weights file (e.g.

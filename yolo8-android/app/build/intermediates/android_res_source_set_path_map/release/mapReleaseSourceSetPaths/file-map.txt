@@ -1,0 +1,9 @@
+com.dronecam.yolo8.app-pngs-0 /home/kintoki/Documents/drone-cam/yolo8-android/app/build/generated/res/pngs/release
+com.dronecam.yolo8.app-resValues-1 /home/kintoki/Documents/drone-cam/yolo8-android/app/build/generated/res/resValues/release
+com.dronecam.yolo8.app-updated_navigation_xml-2 /home/kintoki/Documents/drone-cam/yolo8-android/app/build/generated/updated_navigation_xml/release
+com.dronecam.yolo8.app-packageReleaseResources-3 /home/kintoki/Documents/drone-cam/yolo8-android/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.dronecam.yolo8.app-packageReleaseResources-4 /home/kintoki/Documents/drone-cam/yolo8-android/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.dronecam.yolo8.app-release-5 /home/kintoki/Documents/drone-cam/yolo8-android/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.dronecam.yolo8.app-main-6 /home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/res
+com.dronecam.yolo8.app-release-7 /home/kintoki/Documents/drone-cam/yolo8-android/app/src/release/res
+gradleHome-0 /home/kintoki/.gradle

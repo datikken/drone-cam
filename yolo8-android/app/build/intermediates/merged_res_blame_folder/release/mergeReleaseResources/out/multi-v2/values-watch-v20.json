@@ -4,7 +4,7 @@
             "outputFile": "com.dronecam.yolo8.app-mergeReleaseResources-53:/values-watch-v20/values-watch-v20.xml",
             "map": [
                 {
-                    "source": "/home/kintoki/.gradle/caches/9.0.0/transforms/629912d4f4d866eabaccda9ac084dfbc/transformed/appcompat-1.7.0/res/values-watch-v20/values-watch-v20.xml",
+                    "source": "/home/kintoki/.gradle/caches/9.6.0/transforms/3971f921e88bc85c528e124930d5a643/transformed/appcompat-1.7.0/res/values-watch-v20/values-watch-v20.xml",
                     "from": {
                         "startLines": "2,5,8",
                         "startColumns": "4,4,4",

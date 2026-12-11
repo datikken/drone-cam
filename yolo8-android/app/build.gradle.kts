@@ -1,7 +1,39 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val signingPropertiesFile = rootProject.file("signing.properties")
+val signingProperties = Properties().apply {
+    if (signingPropertiesFile.isFile) {
+        signingPropertiesFile.inputStream().use { load(it) }
+    }
+}
+val releaseSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val releaseSigningConfigured = signingPropertiesFile.isFile
+if (releaseSigningConfigured) {
+    val missingSigningKeys = releaseSigningKeys.filter {
+        signingProperties.getProperty(it).isNullOrBlank()
+    }
+    if (missingSigningKeys.isNotEmpty()) {
+        throw GradleException(
+            "Missing ${missingSigningKeys.joinToString()} in ${signingPropertiesFile.name}"
+        )
+    }
+}
+val releaseKeystore = if (releaseSigningConfigured) {
+    rootProject.file(signingProperties.getProperty("storeFile"))
+} else {
+    null
+}
+if (releaseKeystore != null && !releaseKeystore.isFile) {
+    throw GradleException("Release keystore not found: ${releaseKeystore.path}")
+}
+if (!releaseSigningConfigured) {
+    logger.warn("Release signing is not configured; release builds will be unsigned.")
 }
 
 android {
@@ -26,6 +58,23 @@ android {
     }
     packaging {
         resources { excludes += "/META-INF/DEPENDENCIES" }
+    }
+    if (releaseKeystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = signingProperties.getProperty("storePassword")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                keyPassword = signingProperties.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            if (releaseKeystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 }
 

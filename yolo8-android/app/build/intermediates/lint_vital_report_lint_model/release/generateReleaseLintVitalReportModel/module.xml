@@ -4,12 +4,13 @@
     name=":app"
     type="APP"
     maven="drone-cam-yolo8:app:unspecified"
-    agpVersion="8.7.2"
+    agpVersion="9.5.3"
     buildFolder="build"
-    bootClassPath="/home/kintoki/Android/Sdk/platforms/android-35/android.jar:/home/kintoki/Android/Sdk/build-tools/34.0.0/core-lambda-stubs.jar"
+    bootClassPath="/home/kintoki/Android/Sdk/platforms/android-35/android.jar:/home/kintoki/Android/Sdk/build-tools/36.0.0/core-lambda-stubs.jar"
     javaSourceLevel="17"
     compileTarget="android-35"
-    neverShrinking="true">
+    neverShrinking="true"
+    highlightGradualR8Api="false">
   <lintOptions
       abortOnError="true"
       absolutePaths="true"
