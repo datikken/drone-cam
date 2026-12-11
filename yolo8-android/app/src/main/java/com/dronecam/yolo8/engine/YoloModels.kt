@@ -2,7 +2,9 @@ package com.dronecam.yolo8.engine
 
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtException
 import ai.onnxruntime.OrtSession
+import android.util.Log
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -163,6 +165,8 @@ class YoloInference(modelFile: File, private val inputName: String = "images") {
     private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
     private val session: OrtSession
     private val preprocessor: FramePreprocessor
+    private lateinit var inputTensor: OnnxTensor
+    val executionProvider: String
 
     val inputW: Int = 640
     val inputH: Int = 640
@@ -174,36 +178,52 @@ class YoloInference(modelFile: File, private val inputName: String = "images") {
     private var outData = FloatArray(0)
 
     init {
-        val options = OrtSession.SessionOptions().apply {
-            // Single-threaded: we already run inference on a dedicated executor and
-            // the UI thread needs the remaining cores for preview + Compose.
-            setIntraOpNumThreads(2)
-            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-            runCatching { setMemoryPatternOptimization(true) }
+        val initializedSession = try {
+            createSession(modelFile, useNnapi = true) to "NNAPI"
+        } catch (e: OrtException) {
+            Log.w(TAG, "NNAPI session creation failed; falling back to CPU", e)
+            createSession(modelFile, useNnapi = false) to "CPU"
         }
-        session = env.createSession(modelFile.absolutePath, options)
+        session = initializedSession.first
+        executionProvider = initializedSession.second
         preprocessor = FramePreprocessor(inputW, inputH)
-        probe()
-    }
-
-    private fun probe() {
-        val tensor = OnnxTensor.createTensor(
+        inputTensor = OnnxTensor.createTensor(
             env,
             preprocessor.asFloatBuffer(),
             preprocessor.shape(),
         )
-        val result = session.run(Collections.singletonMap(inputName, tensor))
-        val entry = result.firstOrNull()
-        if (entry != null && entry.value is OnnxTensor) {
-            val shape = (entry.value as OnnxTensor).info.shape
-            if (shape.size >= 3) {
-                numClasses = shape[1].toInt() - 4
-                anchors = shape[2].toInt()
-                outData = FloatArray((shape[0] * shape[1] * shape[2]).toInt())
-            }
+        probe()
+    }
+
+    private fun createSession(modelFile: File, useNnapi: Boolean): OrtSession {
+        val options = OrtSession.SessionOptions()
+        try {
+            // Keep intra-op parallelism modest so inference does not starve the preview/UI.
+            options.setIntraOpNumThreads(2)
+            options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            options.setMemoryPatternOptimization(true)
+            if (useNnapi) options.addNnapi()
+            return env.createSession(modelFile.absolutePath, options)
+        } finally {
+            options.close()
         }
-        tensor.close()
-        result.close()
+    }
+
+    private fun probe() {
+        val result = session.run(Collections.singletonMap(inputName, inputTensor))
+        try {
+            val entry = result.firstOrNull()
+            if (entry != null && entry.value is OnnxTensor) {
+                val shape = (entry.value as OnnxTensor).info.shape
+                if (shape.size >= 3) {
+                    numClasses = shape[1].toInt() - 4
+                    anchors = shape[2].toInt()
+                    outData = FloatArray((shape[0] * shape[1] * shape[2]).toInt())
+                }
+            }
+        } finally {
+            result.close()
+        }
     }
 
     /** The shared preprocessor, so the caller writes straight into inference scratch. */
@@ -219,65 +239,61 @@ class YoloInference(modelFile: File, private val inputName: String = "images") {
     ) {
         reuseList.clear()
 
-        val tensor = OnnxTensor.createTensor(
-            env,
-            preprocessor.asFloatBuffer(),
-            preprocessor.shape(),
-        )
+        val result = session.run(Collections.singletonMap(inputName, inputTensor))
         try {
-            val result = session.run(Collections.singletonMap(inputName, tensor))
-            try {
-                val entry = result.firstOrNull()
-                if (entry == null || entry.value !is OnnxTensor) return
-                val outTensor = entry.value as OnnxTensor
-                val buffer = outTensor.floatBuffer
-                val needed = buffer.remaining()
-                if (outData.size < needed) outData = FloatArray(needed)
-                buffer.get(outData, 0, needed)
+            val entry = result.firstOrNull()
+            if (entry == null || entry.value !is OnnxTensor) return
+            val outTensor = entry.value as OnnxTensor
+            val buffer = outTensor.floatBuffer
+            val needed = buffer.remaining()
+            if (outData.size < needed) outData = FloatArray(needed)
+            buffer.get(outData, 0, needed)
 
-                val data = outData
-                val n = anchors
-                for (i in 0 until n) {
-                    val cx = data[i]
-                    val cy = data[n + i]
-                    val w = data[2 * n + i]
-                    val h = data[3 * n + i]
+            val data = outData
+            val n = anchors
+            for (i in 0 until n) {
+                val cx = data[i]
+                val cy = data[n + i]
+                val w = data[2 * n + i]
+                val h = data[3 * n + i]
 
-                    var bestClass = 0
-                    var bestScore = 0f
-                    var c = 0
-                    while (c < numClasses) {
-                        val s = data[(4 + c) * n + i]
-                        if (s > bestScore) {
-                            bestScore = s
-                            bestClass = c
-                        }
-                        c++
+                var bestClass = 0
+                var bestScore = 0f
+                var c = 0
+                while (c < numClasses) {
+                    val s = data[(4 + c) * n + i]
+                    if (s > bestScore) {
+                        bestScore = s
+                        bestClass = c
                     }
-                    if (bestScore < confThreshold) continue
-
-                    val halfW = w * 0.5f
-                    val halfH = h * 0.5f
-                    reuseList.add(
-                        Detection(
-                            cx - halfW,
-                            cy - halfH,
-                            cx + halfW,
-                            cy + halfH,
-                            bestScore,
-                            bestClass,
-                        )
-                    )
+                    c++
                 }
-            } finally {
-                result.close()
+                if (bestScore < confThreshold) continue
+
+                val halfW = w * 0.5f
+                val halfH = h * 0.5f
+                reuseList.add(
+                    Detection(
+                        cx - halfW,
+                        cy - halfH,
+                        cx + halfW,
+                        cy + halfH,
+                        bestScore,
+                        bestClass,
+                    )
+                )
             }
         } finally {
-            tensor.close()
+            result.close()
         }
     }
 
     fun close() {
+        inputTensor.close()
         session.close()
+    }
+
+    private companion object {
+        const val TAG = "YoloInference"
     }
 }

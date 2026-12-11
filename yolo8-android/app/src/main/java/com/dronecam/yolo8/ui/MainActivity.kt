@@ -218,7 +218,11 @@ class MainActivity : ComponentActivity() {
         handler.post {
             detections = snapshot
             frameSize = IntSize(frameW, frameH)
-            feedText = "%.1f FPS  %d boxes".format(lastFps, count)
+            feedText = "%.1f FPS  %d boxes  %s".format(
+                lastFps,
+                count,
+                infer.executionProvider,
+            )
         }
 
         imageProxy.close()

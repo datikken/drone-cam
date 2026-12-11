@@ -12,6 +12,9 @@ CameraX live preview with detection boxes drawn over it.
   `YoloInference`: loads `.onnx` (input `images`, shape 1×3×H×W float, RGB,
   0–1), reads the output shape from the tensor, runs anchors-major decode
   and returns boxes in 640×640 input coordinates (filtered by confidence).
+  It tries Android NNAPI acceleration and falls back to CPU if the NNAPI
+  session cannot be created; the input tensor is reused between frames. The
+  live status shows which provider was selected.
 - `app/src/main/java/com/dronecam/yolo8/ui/OverlayView.kt` — View that draws
   detection boxes (frame coordinates) over the `PreviewView` area with a
   letterbox transform to match `PreviewView.Scale.FIT_CENTER`.
@@ -65,3 +68,6 @@ published with a different signing key.
 - No automated test harness in this machine — build with a real Android SDK.
 - The analyzer loop runs inference on one background thread; at 640×640 this
   is usable on most mid-range phones.
+- Inference speed depends on the device and its NNAPI drivers. The bundled
+  model uses a fixed 640×640 input, so reducing the camera stream alone does
+  not reduce the model's inference workload.
