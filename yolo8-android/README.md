@@ -1,6 +1,6 @@
 # DroneCam YOLO8n — Android
 
-Runs a YOLOv8n ONNX model on Android via ONNX Runtime (Android), shows a
+Runs a YO LOv8n ONNX model on Android via ONNX Runtime (Android), shows a
 CameraX live preview with detection boxes drawn over it.
 
 ## Layout
