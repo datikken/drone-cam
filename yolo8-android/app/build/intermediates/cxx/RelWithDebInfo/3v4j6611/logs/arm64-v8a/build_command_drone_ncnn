@@ -1,0 +1,5 @@
+#!/bin/sh
+'/home/kintoki/Android/Sdk/cmake/3.22.1/bin/ninja' \
+  '-C' \
+  '/home/kintoki/Documents/drone-cam/yolo8-android/app/.cxx/RelWithDebInfo/3v4j6611/arm64-v8a' \
+  'drone_ncnn'

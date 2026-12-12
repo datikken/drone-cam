@@ -1,15 +1,6 @@
 package com.dronecam.yolo8.engine
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtException
-import ai.onnxruntime.OrtSession
-import android.util.Log
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import java.util.Collections
 
 /**
  * A detection in INPUT-tensor coordinates (0..inputW x 0..inputH).
@@ -37,14 +28,6 @@ class FramePreprocessor(
 ) {
     private val planeSize = inputW * inputH
     val pixels = FloatArray(3 * planeSize)
-
-    /** Direct, native-order float buffer view over [pixels] (no copy). */
-    private val pixelsBuffer: FloatBuffer = ByteBuffer
-        .allocateDirect(pixels.size * 4)
-        .order(ByteOrder.nativeOrder())
-        .asFloatBuffer()
-
-    private val shape = longArrayOf(1, 3, inputH.toLong(), inputW.toLong())
 
     /**
      * Writes RGBA bytes into the planar RGB float tensor.
@@ -135,15 +118,6 @@ class FramePreprocessor(
         return Letterbox(scale, offX, offY)
     }
 
-    /** Copies [pixels] into the direct buffer and returns it, ready for a tensor. */
-    fun asFloatBuffer(): FloatBuffer {
-        pixelsBuffer.clear()
-        pixelsBuffer.put(pixels)
-        pixelsBuffer.rewind()
-        return pixelsBuffer
-    }
-
-    fun shape(): LongArray = shape
 }
 
 /** Geometry mapping a frame into the letterboxed model input. */
@@ -154,146 +128,66 @@ class Letterbox(
 )
 
 /**
- * Runs an exported YOLOv8n ONNX model via ONNX Runtime (Android).
- * Input  (1, 3, H, W) float, 0-1 normalized, RGB.
- * Output (1, 4 + nc, anchors) -- centre (x,y), w, h, per-class scores.
- *
- * The session, tensor and output buffers are all reused across frames so a
- * steady-state frame performs zero large allocations.
+ * Runs the bundled YOLOv8n NCNN model, using Vulkan when the device exposes a GPU.
  */
-class YoloInference(modelFile: File, private val inputName: String = "images") {
-    private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
-    private val session: OrtSession
+class YoloInference(paramFile: File, modelFile: File) {
+    private val bindings = NcnnBindings()
     private val preprocessor: FramePreprocessor
-    private lateinit var inputTensor: OnnxTensor
-    val executionProvider: String
 
     val inputW: Int = 640
     val inputH: Int = 640
-    var numClasses = 1
-        private set
-    private var anchors = 8400
-
-    /** Reused output scratch, grown once on the first frame if needed. */
-    private var outData = FloatArray(0)
+    private var nativeHandle = 0L
+    val usingVulkan: Boolean
+        get() = nativeHandle != 0L && bindings.nativeUsesVulkan(nativeHandle)
 
     init {
-        val initializedSession = try {
-            createSession(modelFile, useNnapi = true) to "NNAPI"
-        } catch (e: OrtException) {
-            Log.w(TAG, "NNAPI session creation failed; falling back to CPU", e)
-            createSession(modelFile, useNnapi = false) to "CPU"
-        }
-        session = initializedSession.first
-        executionProvider = initializedSession.second
+        nativeHandle = bindings.nativeCreate(paramFile.absolutePath, modelFile.absolutePath)
+        check(nativeHandle != 0L) { "Failed to load the NCNN model." }
         preprocessor = FramePreprocessor(inputW, inputH)
-        inputTensor = OnnxTensor.createTensor(
-            env,
-            preprocessor.asFloatBuffer(),
-            preprocessor.shape(),
-        )
-        probe()
     }
 
-    private fun createSession(modelFile: File, useNnapi: Boolean): OrtSession {
-        val options = OrtSession.SessionOptions()
-        try {
-            // Keep intra-op parallelism modest so inference does not starve the preview/UI.
-            options.setIntraOpNumThreads(2)
-            options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-            options.setMemoryPatternOptimization(true)
-            if (useNnapi) options.addNnapi()
-            return env.createSession(modelFile.absolutePath, options)
-        } finally {
-            options.close()
-        }
-    }
-
-    private fun probe() {
-        val result = session.run(Collections.singletonMap(inputName, inputTensor))
-        try {
-            val entry = result.firstOrNull()
-            if (entry != null && entry.value is OnnxTensor) {
-                val shape = (entry.value as OnnxTensor).info.shape
-                if (shape.size >= 3) {
-                    numClasses = shape[1].toInt() - 4
-                    anchors = shape[2].toInt()
-                    outData = FloatArray((shape[0] * shape[1] * shape[2]).toInt())
-                }
-            }
-        } finally {
-            result.close()
-        }
-    }
-
-    /** The shared preprocessor, so the caller writes straight into inference scratch. */
     fun preprocessor(): FramePreprocessor = preprocessor
 
-    /**
-     * Runs inference on the already-filled [preprocessor] scratch and returns
-     * detections in INPUT-tensor coordinates, reusing [reuseList].
-     */
     fun run(
         confThreshold: Float,
         reuseList: MutableList<Detection>,
     ) {
         reuseList.clear()
-
-        val result = session.run(Collections.singletonMap(inputName, inputTensor))
-        try {
-            val entry = result.firstOrNull()
-            if (entry == null || entry.value !is OnnxTensor) return
-            val outTensor = entry.value as OnnxTensor
-            val buffer = outTensor.floatBuffer
-            val needed = buffer.remaining()
-            if (outData.size < needed) outData = FloatArray(needed)
-            buffer.get(outData, 0, needed)
-
-            val data = outData
-            val n = anchors
-            for (i in 0 until n) {
-                val cx = data[i]
-                val cy = data[n + i]
-                val w = data[2 * n + i]
-                val h = data[3 * n + i]
-
-                var bestClass = 0
-                var bestScore = 0f
-                var c = 0
-                while (c < numClasses) {
-                    val s = data[(4 + c) * n + i]
-                    if (s > bestScore) {
-                        bestScore = s
-                        bestClass = c
-                    }
-                    c++
-                }
-                if (bestScore < confThreshold) continue
-
-                val halfW = w * 0.5f
-                val halfH = h * 0.5f
-                reuseList.add(
-                    Detection(
-                        cx - halfW,
-                        cy - halfH,
-                        cx + halfW,
-                        cy + halfH,
-                        bestScore,
-                        bestClass,
-                    )
+        check(nativeHandle != 0L) { "NCNN inference is closed." }
+        val values = bindings.nativeRun(nativeHandle, preprocessor.pixels, confThreshold)
+        var index = 0
+        while (index + 5 < values.size) {
+            reuseList.add(
+                Detection(
+                    values[index],
+                    values[index + 1],
+                    values[index + 2],
+                    values[index + 3],
+                    values[index + 4],
+                    values[index + 5].toInt(),
                 )
-            }
-        } finally {
-            result.close()
+            )
+            index += 6
         }
     }
 
     fun close() {
-        inputTensor.close()
-        session.close()
+        if (nativeHandle != 0L) {
+            bindings.nativeDestroy(nativeHandle)
+            nativeHandle = 0L
+        }
+    }
+}
+
+private class NcnnBindings {
+    companion object {
+        init {
+            System.loadLibrary("drone_ncnn")
+        }
     }
 
-    private companion object {
-        const val TAG = "YoloInference"
-    }
+    external fun nativeCreate(paramPath: String, modelPath: String): Long
+    external fun nativeUsesVulkan(handle: Long): Boolean
+    external fun nativeRun(handle: Long, input: FloatArray, threshold: Float): FloatArray
+    external fun nativeDestroy(handle: Long)
 }

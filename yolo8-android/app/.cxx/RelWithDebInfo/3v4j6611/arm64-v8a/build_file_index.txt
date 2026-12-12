@@ -1,0 +1,1 @@
+/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/cpp/CMakeLists.txt

@@ -1,0 +1,29 @@
+{
+  "buildFiles": [
+    "/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/home/kintoki/Android/Sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/home/kintoki/Documents/drone-cam/yolo8-android/app/.cxx/RelWithDebInfo/3v4j6611/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/home/kintoki/Android/Sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/home/kintoki/Documents/drone-cam/yolo8-android/app/.cxx/RelWithDebInfo/3v4j6611/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "drone_ncnn::@6890427a1f51a3e7e1df": {
+      "artifactName": "drone_ncnn",
+      "abi": "arm64-v8a",
+      "output": "/home/kintoki/Documents/drone-cam/yolo8-android/app/build/intermediates/cxx/RelWithDebInfo/3v4j6611/obj/arm64-v8a/libdrone_ncnn.so",
+      "runtimeFiles": [
+        "/home/kintoki/Documents/drone-cam/yolo8-android/app/src/main/cpp/third_party/ncnn/ncnn-20261020-android-vulkan-shared/arm64-v8a/lib/libncnn.so"
+      ]
+    }
+  }
+}

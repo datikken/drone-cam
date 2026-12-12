@@ -325,19 +325,6 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="com.microsoft.onnxruntime:onnxruntime-android:1.19.2@aar"
-      jars="/home/kintoki/.gradle/caches/9.6.0/transforms/fffa7c4ef52387ab13c4cdde206f4e78/transformed/onnxruntime-android-1.19.2/jars/classes.jar"
-      resolved="com.microsoft.onnxruntime:onnxruntime-android:1.19.2"
-      folder="/home/kintoki/.gradle/caches/9.6.0/transforms/fffa7c4ef52387ab13c4cdde206f4e78/transformed/onnxruntime-android-1.19.2"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
-  <library
       name="androidx.drawerlayout:drawerlayout:1.0.0@aar"
       jars="/home/kintoki/.gradle/caches/9.6.0/transforms/58098df2de6e5d29077d9ee262986089/transformed/drawerlayout-1.0.0/jars/classes.jar"
       resolved="androidx.drawerlayout:drawerlayout:1.0.0"
@@ -567,6 +554,19 @@
       jars="/home/kintoki/.gradle/caches/9.6.0/transforms/44a9b2c535fa4a5950a61a383e4b4c68/transformed/core-ktx-1.13.1/jars/classes.jar"
       resolved="androidx.core:core-ktx:1.13.1"
       folder="/home/kintoki/.gradle/caches/9.6.0/transforms/44a9b2c535fa4a5950a61a383e4b4c68/transformed/core-ktx-1.13.1"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.exifinterface:exifinterface:1.3.7@aar"
+      jars="/home/kintoki/.gradle/caches/9.6.0/transforms/b3519d00e8440d4fbdcab0b0d82a9bbf/transformed/exifinterface-1.3.7/jars/classes.jar"
+      resolved="androidx.exifinterface:exifinterface:1.3.7"
+      folder="/home/kintoki/.gradle/caches/9.6.0/transforms/b3519d00e8440d4fbdcab0b0d82a9bbf/transformed/exifinterface-1.3.7"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -882,19 +882,6 @@
       name="androidx.resourceinspection:resourceinspection-annotation:1.0.1@jar"
       jars="/home/kintoki/.gradle/caches/modules-2/files-2.1/androidx.resourceinspection/resourceinspection-annotation/1.0.1/8c21f8ff5d96d5d52c948707f7e4d6ca6773feef/resourceinspection-annotation-1.0.1.jar"
       resolved="androidx.resourceinspection:resourceinspection-annotation:1.0.1"/>
-  <library
-      name="androidx.exifinterface:exifinterface:1.3.2@aar"
-      jars="/home/kintoki/.gradle/caches/9.6.0/transforms/e86bd579f6a71aff1b70168dd6a294b5/transformed/exifinterface-1.3.2/jars/classes.jar"
-      resolved="androidx.exifinterface:exifinterface:1.3.2"
-      folder="/home/kintoki/.gradle/caches/9.6.0/transforms/e86bd579f6a71aff1b70168dd6a294b5/transformed/exifinterface-1.3.2"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
   <library
       name="com.google.auto.value:auto-value-annotations:1.6.3@jar"
       jars="/home/kintoki/.gradle/caches/modules-2/files-2.1/com.google.auto.value/auto-value-annotations/1.6.3/b88c1bb7f149f6d2cc03898359283e57b08f39cc/auto-value-annotations-1.6.3.jar"

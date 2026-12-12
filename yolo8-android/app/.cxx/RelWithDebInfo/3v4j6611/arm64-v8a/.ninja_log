@@ -1,0 +1,3 @@
+# ninja log v5
+0	1583	1797017313453178965	CMakeFiles/drone_ncnn.dir/ncnn_jni.cpp.o	63a16d4e0b4a1f04
+1586	1629	1797017313514179136	/home/kintoki/Documents/drone-cam/yolo8-android/app/build/intermediates/cxx/RelWithDebInfo/3v4j6611/obj/arm64-v8a/libdrone_ncnn.so	5dbe1cc2f4d037cf

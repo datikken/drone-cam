@@ -1,0 +1,3 @@
+/home/kintoki/Documents/drone-cam/yolo8-android/app/.cxx/RelWithDebInfo/3v4j6611/arm64-v8a/CMakeFiles/drone_ncnn.dir
+/home/kintoki/Documents/drone-cam/yolo8-android/app/.cxx/RelWithDebInfo/3v4j6611/arm64-v8a/CMakeFiles/edit_cache.dir
+/home/kintoki/Documents/drone-cam/yolo8-android/app/.cxx/RelWithDebInfo/3v4j6611/arm64-v8a/CMakeFiles/rebuild_cache.dir

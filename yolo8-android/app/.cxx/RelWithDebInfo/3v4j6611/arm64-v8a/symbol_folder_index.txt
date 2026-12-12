@@ -1,0 +1,1 @@
+/home/kintoki/Documents/drone-cam/yolo8-android/app/build/intermediates/cxx/RelWithDebInfo/3v4j6611/obj/arm64-v8a

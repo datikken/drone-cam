@@ -1,7 +1,9 @@
 package com.dronecam.yolo8.ui
 
+import android.graphics.Bitmap
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -77,6 +83,7 @@ fun CameraScreen(
     frameSize: IntSize,
     previewView: PreviewView,
     permissionGranted: Boolean,
+    onPickImage: () -> Unit,
     onBindCamera: () -> Unit,
 ) {
     LaunchedEffect(permissionGranted) {
@@ -95,6 +102,11 @@ fun CameraScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
+                actions = {
+                    TextButton(onClick = onPickImage) {
+                        Text("Photo")
+                    }
+                },
             )
         },
     ) { innerPadding ->
@@ -112,6 +124,77 @@ fun CameraScreen(
                 frameSize = frameSize,
                 modifier = Modifier.fillMaxSize(),
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PhotoResultScreen(
+    bitmap: Bitmap?,
+    statusText: String,
+    processing: Boolean,
+    detections: List<Detection>,
+    onPickImage: () -> Unit,
+    onReturnToCamera: () -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                navigationIcon = {
+                    TextButton(onClick = onReturnToCamera) {
+                        Text("Live camera")
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onPickImage, enabled = !processing) {
+                        Text("Choose image")
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            if (bitmap == null) {
+                Column(
+                    modifier = Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (processing) {
+                        CircularProgressIndicator()
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Selected image with object detections",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                )
+                DetectionOverlay(
+                    detections = detections,
+                    frameSize = IntSize(bitmap.width, bitmap.height),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 }
