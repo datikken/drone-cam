@@ -1,10 +1,20 @@
-const GStreamerInstallerWindows = require('./GStreamerInstallerWindows');
-const GStreamerInstallerLinux = require('./GStreamerInstallerLinux');
+import GStreamerInstallerWindows from './GStreamerInstallerWindows';
+import GStreamerInstallerLinux from './GStreamerInstallerLinux';
+
+type OSType = 'windows' | 'linux' | 'macos' | 'unsupported';
+
+interface GStreamerInstaller {
+  findGstExecutable(): string | null;
+  installGst(): boolean;
+}
 
 /**
  * GStreamerFinder orchestrates the discovery and installation of the GStreamer executable.
  */
 class GStreamerFinder {
+  private readonly osType: OSType;
+  private readonly installer: GStreamerInstaller | null;
+
   constructor() {
     this.osType = this._detectOSType();
     this.installer = this._getInstaller(this.osType);
@@ -12,9 +22,8 @@ class GStreamerFinder {
 
   /**
    * Detect the current operating system.
-   * @returns {'windows' | 'linux' | 'macos' | 'unsupported'}
    */
-  _detectOSType() {
+  private _detectOSType(): OSType {
     const os = process.platform;
     if (os === 'win32') return 'windows';
     if (os === 'linux') return 'linux';
@@ -23,11 +32,9 @@ class GStreamerFinder {
   }
 
   /**
-   * Returns the appropriate installer class based on the detected OS.
-   * @param {'windows' | 'linux' | 'macos' | 'unsupported'} type
-   * @returns {GStreamerInstallerWindows | GStreamerInstallerLinux | null}
+   * Returns the appropriate installer instance based on the detected OS.
    */
-  _getInstaller(type) {
+  private _getInstaller(type: OSType): GStreamerInstaller | null {
     switch (type) {
       case 'windows':
         return new GStreamerInstallerWindows();
@@ -44,9 +51,9 @@ class GStreamerFinder {
 
   /**
    * Attempts to locate the GStreamer executable.
-   * @returns {string | null} Full path to the executable or null if not found.
+   * @returns Full path to the executable or null if not found.
    */
-  findExecutable() {
+  public findExecutable(): string | null {
     if (!this.installer) {
       return null;
     }
@@ -55,15 +62,15 @@ class GStreamerFinder {
 
   /**
    * Attempts to ensure GStreamer is installed and returns the path to the executable.
-   * @returns {string | null} Full path to the executable, or null if installation/discovery fails.
+   * @returns Full path to the executable, or null if installation/discovery fails.
    */
-  ensureInstalled() {
+  public ensureInstalled(): string | null {
     if (!this.installer) {
       return null;
     }
 
     // 1. Try to find it first
-    let foundPath = this.findExecutable();
+    const foundPath = this.findExecutable();
     if (foundPath) {
       console.log(`[GStreamerFinder] GStreamer found at: ${foundPath}`);
       return foundPath;
@@ -86,4 +93,4 @@ class GStreamerFinder {
   }
 }
 
-module.exports = GStreamerFinder;
+export default GStreamerFinder;

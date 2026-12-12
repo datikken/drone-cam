@@ -14,6 +14,7 @@ import log from 'electron-log';
 import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 import startAutoUpdates from './updates';
+import GStreamerFinder from '../gstreamer/GStreamerFinder';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -45,6 +46,9 @@ const installExtensions = async () => {
 };
 
 const createWindow = async () => {
+  const gstreamer = new GStreamerFinder();
+  gstreamer.ensureInstalled();
+
   if (isDebug) {
     await installExtensions();
   }
