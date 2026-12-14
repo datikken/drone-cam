@@ -1,20 +1,31 @@
 #!/usr/bin/env bash
-# Play the drone IP camera stream (RTSP preferred).
-# Stream: rtsp://192.168.66.49:8554/cam  (MJPEG 640x480 @ 25fps)
+# MS2106E low latency stream from PI
+# Usage: play.sh [PI_IP]
 set -euo pipefail
 
-HOST="${CAM_HOST:-192.168.66.49}"
-PORT="${CAM_RTSP_PORT:-8554}"
-PATH_NAME="${CAM_PATH:-cam}"
+PI_IP="${1:-192.168.66.49}"
 
-URL="rtsp://${HOST}:${PORT}/${PATH_NAME}"
-
-# TCP transport is more reliable than UDP across subnets/gateways.
-if command -v mpv >/dev/null 2>&1; then
-  exec mpv --rtsp-transport=tcp --really-quiet "$URL"
-elif command -v ffplay >/dev/null 2>&1; then
-  exec ffplay -rtsp_transport tcp -fflags nobuffer -flags low_delay -framedrop "$URL"
-else
-  echo "No player found (need mpv or ffplay)" >&2
+# Check for gst-launch-1.0
+if ! command -v gst-launch-1.0 >/dev/null 2>&1; then
+  echo "Could not find gst-launch-1.0"
+  echo "Install GStreamer from your package manager (gstreamer1.0-tools)"
   exit 1
+fi
+
+echo "MS2106E low latency stream from $PI_IP"
+echo "Close this window or press Ctrl+C to exit."
+
+gst-launch-1.0 \
+  rtspsrc location="rtsp://$PI_IP:8554/cam" protocols=udp latency=100 drop-on-latency=true buffer-mode=auto \
+  ! rtpjpegdepay \
+  ! queue max-size-buffers=1 max-size-bytes=0 max-size-time=0 leaky=downstream \
+  ! jpegdec \
+  ! videoconvert \
+  ! autovideosink sync=false
+
+EXIT_CODE=$?
+if [ $EXIT_CODE -ne 0 ]; then
+  echo ""
+  echo "Playback failed. Verify the IP address, network, ports and autovideosink plugin."
+  exit $EXIT_CODE
 fi
