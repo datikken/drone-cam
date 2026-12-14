@@ -12,6 +12,11 @@ Direct3D11 (Windows only), or a fake sink for testing.
 
 ## 1. Prerequisites
 
+> **Automatic:** `./run.sh` (or `make run`) checks for all of these before the
+> app launches and installs anything missing via your package manager
+> (`pacman`, `apt`, or `dnf`), using `sudo`/`pkexec`. The lists below are for
+> manual installation.
+
 Arch Linux:
 
 ```sh
@@ -52,8 +57,12 @@ make clean && make
 
 ```sh
 cd app
-./drone-cam-viewer
+./run.sh
 ```
+
+`run.sh` verifies and auto-installs any missing dependencies on first launch,
+builds the binary if needed, then starts the app. (You can still run
+`./drone-cam-viewer` directly if you've already installed the prerequisites.)
 
 The window opens with the `.cmd` defaults already filled in:
 
@@ -70,6 +79,13 @@ The window opens with the `.cmd` defaults already filled in:
 - Sync to clock: off (low-latency)
 
 Click **Start** to connect, **Stop** to disconnect.
+
+**Record** starts recording the stream to a temporary file (an independent
+`rtspsrc -> rtpjpegdepay -> queue -> avimux -> filesink` pipeline that writes
+MJPEG straight to AVI, no re-encoding). Click it again (or **Save...**) to
+stop. **Save...** opens a file dialog, prompts for a filename, and copies the
+recording there. Recording uses the same host/port/path/transport settings as
+the live view.
 
 > The default is `UDP` to match `start_ms2106e_windows.cmd`. If the camera is
 > on a different subnet and the stream stutters or drops packets, switch to
@@ -209,9 +225,17 @@ straight to the sink.)
 
 ## 7. Files
 
-| File                   | Purpose                                   |
-|------------------------|-------------------------------------------|
-| `main.c`               | GTK3 + GStreamer application source       |
-| `Makefile`             | Build script                              |
-| `drone-cam-viewer`     | Built binary (after `make`)               |
-| `README.md`            | This file                                 |
+Source files live in `src/`; the build files and binary stay in `app/`.
+
+| File                  | Purpose                                       |
+|-----------------------|-----------------------------------------------|
+| `src/main.cpp`        | Entry point                                   |
+| `src/App.h`/`.cpp`    | Controller wiring UI, view pipeline, recorder |
+| `src/MainWindow.*`    | GTK UI (settings panel, video area, status)   |
+| `src/VideoPipeline.*` | Live-view GStreamer pipeline                  |
+| `src/GstRecorder.*`   | Recording pipeline + save-to-file             |
+| `src/Settings.*`      | Settings model and defaults                   |
+| `src/gst_helpers.h`   | Shared GStreamer helpers                      |
+| `Makefile`            | Build script                                  |
+| `drone-cam-viewer`    | Built binary (after `make`)                   |
+| `README.md`           | This file                                     |

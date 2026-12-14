@@ -3,3 +3,10 @@ yolo8n-ncnn/data/labels
 yolo8n-ncnn/_ttd
 /yolo8-android/signing.properties
 /yolo8-android/keys/*.jks
+
+# C++ build artifacts
+ip/app/src/*.o
+ip/app/tests/*.o
+ip/app/tests/run_tests
+ip/app/*.exe
+ip/app/tests/run_tests.exe
